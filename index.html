@@ -145,6 +145,43 @@
   .dialog .hint { font-size: 0.8rem; color: #ffb4b4; min-height: 1.2em; margin-top: 6px; }
   .dialog .actions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
   footer { margin-top: auto; padding-top: 24px; font-size: 0.8rem; opacity: 0.5; }
+  button, canvas { touch-action: manipulation; }
+
+  /* ---------- Teléfono ---------- */
+  @media (max-width: 640px) {
+    body { padding: max(10px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); }
+    header { margin: 4px 0 4px; }
+    header .eyebrow { font-size: 0.7rem; letter-spacing: 0.25em; }
+    header h1 { font-size: clamp(1.35rem, 6.6vw, 2rem); }
+    main { gap: 14px; }
+    .play { flex-basis: 100%; }
+    .wheel-wrap { width: min(80vw, 54dvh, 420px); margin: 22px auto 4px; }
+    .wheel-wrap::before { inset: -7px; }
+    .pointer { top: -18px; border-left-width: 14px; border-right-width: 14px; border-top-width: 28px; }
+    .status { min-height: 1.6em; margin-top: 12px; font-size: 0.95rem; }
+
+    .panel { flex-basis: 100%; max-width: none; padding: 14px 12px 12px; border-radius: 16px; }
+    .panel h2 { font-size: 1.15rem; }
+    .panel .count { margin-bottom: 10px; font-size: 0.8rem; }
+    .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .row { grid-template-columns: 16px 1fr auto; gap: 8px; padding: 7px 4px 7px 8px; min-height: 52px; }
+    .dot { width: 16px; height: 16px; border-width: 1.5px; }
+    .row .color-name { font-size: 0.72rem; }
+    .row .person { font-size: 0.92rem; line-height: 1.2; }
+    .row .person.empty { font-size: 0.85rem; }
+    .undo { width: 32px; height: 32px; font-size: 1rem; padding: 0; }
+    .panel-actions { margin-top: 10px; justify-content: center; }
+
+    .overlay { align-items: flex-start; padding-top: max(8dvh, env(safe-area-inset-top)); }
+    .dialog { padding: 18px 16px 16px; }
+    .dialog .big-dot { width: 56px; height: 56px; margin: 10px auto 6px; }
+    .dialog .color-title { font-size: 1.4rem; margin-bottom: 12px; }
+    .dialog .actions .btn { flex: 1; padding: 12px 10px; }
+    footer { padding-top: 16px; }
+  }
+  @media (max-width: 340px) {
+    .rows { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
