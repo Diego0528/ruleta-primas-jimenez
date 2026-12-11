@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruleta · Convivio Primas Jiménez</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+<style>
+  :root {
+    --bg1: #2b0f3a;
+    --bg2: #120618;
+    --gold: #f5c84c;
+    --text: #fff8ec;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: radial-gradient(ellipse at top, var(--bg1), var(--bg2) 70%) fixed;
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  }
+  header { text-align: center; margin: 8px 0 12px; }
+  header .eyebrow {
+    font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); opacity: 0.9;
+  }
+  header h1 {
+    margin: 4px 0 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.9rem, 7vw, 3.2rem);
+    line-height: 1.1;
+    background: linear-gradient(180deg, #fff3c4, var(--gold) 55%, #c98b1c);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 2px 18px rgba(245, 200, 76, 0.25);
+  }
+  .wheel-wrap {
+    position: relative;
+    width: min(88vw, 480px);
+    aspect-ratio: 1;
+    margin: 12px auto 8px;
+  }
+  .wheel-wrap::before {
+    content: ""; position: absolute; inset: -10px; border-radius: 50%;
+    background: conic-gradient(from 0deg, #c98b1c, #fff3c4, #c98b1c, #fff3c4, #c98b1c);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 0 40px rgba(245,200,76,0.25);
+  }
+  canvas {
+    position: relative; width: 100%; height: 100%; border-radius: 50%;
+    display: block;
+  }
+  .pointer {
+    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 18px solid transparent; border-right: 18px solid transparent;
+    border-top: 36px solid var(--gold);
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6));
+    z-index: 2;
+  }
+  .hub {
+    position: absolute; top: 50%; left: 50%;
+    width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 50%; border: 0; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #fff3c4, var(--gold) 45%, #a8720f);
+    color: #3a2200; font-weight: 800; font-size: clamp(0.85rem, 3.6vw, 1.15rem);
+    letter-spacing: 0.05em;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.55), inset 0 -3px 6px rgba(0,0,0,0.25);
+    z-index: 2; transition: transform 0.12s ease;
+  }
+  .hub:active { transform: translate(-50%, -50%) scale(0.95); }
+  .hub:disabled { cursor: default; opacity: 0.85; }
+  .result {
+    min-height: 3.4em; margin-top: 18px; text-align: center;
+    font-size: clamp(1.2rem, 5vw, 1.6rem);
+  }
+  .result .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; opacity: 0.75; }
+  .result .value { font-weight: 800; display: inline-flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .result .swatch { width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid rgba(255,255,255,0.8); }
+  .result .value.pop { animation: pop 0.45s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px;
+    font-size: 0.95rem;
+  }
+  .controls label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+  .controls input { width: 18px; height: 18px; accent-color: var(--gold); }
+  .btn {
+    border: 1px solid rgba(245,200,76,0.6); background: rgba(255,255,255,0.06);
+    color: var(--text); padding: 8px 16px; border-radius: 999px; font-size: 0.95rem; cursor: pointer;
+  }
+  .btn:hover { background: rgba(255,255,255,0.12); }
+  .history { margin-top: 16px; width: min(92vw, 520px); text-align: center; }
+  .history h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; opacity: 0.7; font-weight: 600; margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); font-size: 0.85rem;
+  }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.7); }
+  footer { margin-top: auto; padding-top: 24px; font-size: 0.8rem; opacity: 0.5; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Ruleta de colores</div>
+    <h1>Convivio Primas Jiménez</h1>
+  </header>
+
+  <div class="wheel-wrap">
+    <div class="pointer" aria-hidden="true"></div>
+    <canvas id="wheel" aria-label="Ruleta de colores"></canvas>
+    <button class="hub" id="spin" aria-label="Girar la ruleta">GIRAR</button>
+  </div>
+
+  <div class="result" aria-live="polite" id="result">
+    <div class="label">Toca «Girar» para empezar</div>
+  </div>
+
+  <div class="controls">
+    <label><input type="checkbox" id="removeMode"> Quitar el color que salga</label>
+    <button class="btn" id="reset">Reiniciar</button>
+  </div>
+
+  <section class="history" id="historySec" hidden>
+    <h2>Han salido</h2>
+    <div class="chips" id="history"></div>
+  </section>
+
+  <footer>Convivio Primas Jiménez 🎉</footer>
+
+<script>
+  const ALL_COLORS = [
+    { name: "Rojo",              fill: ["#d62828"],            text: "#fff" },
+    { name: "Rosado",            fill: ["#f78fb3"],            text: "#3a0a1e" },
+    { name: "Azul",              fill: ["#1e63d6"],            text: "#fff" },
+    { name: "Negro",             fill: ["#141414"],            text: "#fff" },
+    { name: "Amarillo",          fill: ["#ffd60a"],            text: "#3a2e00" },
+    { name: "Verde",             fill: ["#2a9d48"],            text: "#fff" },
+    { name: "Morado (lila)",     fill: ["#7b2cbf", "#c8a2e8"], text: "#fff" },
+    { name: "Café (dorado)",     fill: ["#6f4518", "#d4af37"], text: "#fff" },
+    { name: "Blanco",            fill: ["#ffffff"],            text: "#222" },
+    { name: "Gris (plateado)",   fill: ["#8a8f96", "#e3e6ea"], text: "#1d1f22" },
+  ];
+
+  const canvas = document.getElementById("wheel");
+  const ctx = canvas.getContext("2d");
+  const spinBtn = document.getElementById("spin");
+  const resultEl = document.getElementById("result");
+  const removeMode = document.getElementById("removeMode");
+  const historyEl = document.getElementById("history");
+  const historySec = document.getElementById("historySec");
+
+  let colors = ALL_COLORS.slice();
+  let rotation = 0;           // radians
+  let spinning = false;
+  let size = 0;
+
+  function swatchCss(c) {
+    return c.fill.length > 1 ? `linear-gradient(135deg, ${c.fill[0]}, ${c.fill[1]})` : c.fill[0];
+  }
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    size = rect.width;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    const r = size / 2;
+    ctx.clearRect(0, 0, size, size);
+    ctx.save();
+    ctx.translate(r, r);
+    ctx.rotate(rotation);
+
+    const n = colors.length;
+    const arc = (Math.PI * 2) / n;
+    // Start so that slice 0 is centered at the top (-90deg) when rotation = 0
+    const offset = -Math.PI / 2 - arc / 2;
+
+    colors.forEach((c, i) => {
+      const a0 = offset + i * arc, a1 = a0 + arc;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, r, a0, a1);
+      ctx.closePath();
+      if (c.fill.length > 1) {
+        const mid = (a0 + a1) / 2;
+        const g = ctx.createLinearGradient(0, 0, Math.cos(mid) * r, Math.sin(mid) * r);
+        g.addColorStop(0, c.fill[0]);
+        g.addColorStop(0.55, c.fill[1]);
+        g.addColorStop(1, c.fill[0]);
+        ctx.fillStyle = g;
+      } else {
+        ctx.fillStyle = c.fill[0];
+      }
+      ctx.fill();
+      ctx.strokeStyle = "rgba(201,139,28,0.9)";
+      ctx.lineWidth = Math.max(1.5, size / 220);
+      ctx.stroke();
+
+      // Label
+      ctx.save();
+      ctx.rotate((a0 + a1) / 2);
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      const fs = Math.max(11, Math.min(size / 26, (r * arc) / 2.6));
+      ctx.font = `700 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      ctx.fillStyle = c.text;
+      ctx.shadowColor = c.text === "#fff" ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.4)";
+      ctx.shadowBlur = 3;
+      ctx.fillText(c.name, r - size * 0.04, 0, r * 0.62);
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  function indexAtPointer() {
+    const n = colors.length;
+    const arc = (Math.PI * 2) / n;
+    // Pointer at top. Slice i centered at top when rotation = -i*arc.
+    let t = (-rotation) % (Math.PI * 2);
+    if (t < 0) t += Math.PI * 2;
+    return Math.round(t / arc) % n;
+  }
+
+  function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+
+  function spin() {
+    if (spinning || colors.length === 0) return;
+    if (colors.length === 1) { showResult(colors[0]); afterPick(0); return; }
+    spinning = true;
+    spinBtn.disabled = true;
+
+    const n = colors.length;
+    const arc = (Math.PI * 2) / n;
+    const target = Math.floor(Math.random() * n);
+    const jitter = (Math.random() - 0.5) * arc * 0.8;
+    const turns = 6 + Math.floor(Math.random() * 3);
+    const start = rotation;
+    // Final rotation ≡ -target*arc + jitter (mod 2π), going forward (clockwise)
+    let finalBase = -target * arc + jitter;
+    let delta = finalBase - (start % (Math.PI * 2));
+    delta = ((delta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const total = delta + turns * Math.PI * 2;
+    const duration = 4800 + Math.random() * 1200;
+    const t0 = performance.now();
+
+    resultEl.innerHTML = `<div class="label">Girando…</div>`;
+
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      rotation = start + total * easeOutQuart(p);
+      draw();
+      if (p < 1) requestAnimationFrame(frame);
+      else {
+        spinning = false;
+        spinBtn.disabled = false;
+        const idx = indexAtPointer();
+        showResult(colors[idx]);
+        afterPick(idx);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function showResult(c) {
+    resultEl.innerHTML =
+      `<div class="label">¡Salió!</div>
+       <div class="value pop"><span class="swatch" style="background:${swatchCss(c)}"></span>${c.name}</div>`;
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.innerHTML = `<i style="background:${swatchCss(c)}"></i>${c.name}`;
+    historyEl.appendChild(chip);
+    historySec.hidden = false;
+    if (navigator.vibrate) navigator.vibrate(60);
+  }
+
+  function afterPick(idx) {
+    if (!removeMode.checked) return;
+    setTimeout(() => {
+      colors.splice(idx, 1);
+      rotation = 0;
+      draw();
+      if (colors.length === 0) {
+        spinBtn.disabled = true;
+        resultEl.insertAdjacentHTML("beforeend",
+          `<div class="label" style="margin-top:8px">Ya salieron todos los colores · toca «Reiniciar»</div>`);
+      }
+    }, 1400);
+  }
+
+  function reset() {
+    if (spinning) return;
+    colors = ALL_COLORS.slice();
+    rotation = 0;
+    historyEl.innerHTML = "";
+    historySec.hidden = true;
+    spinBtn.disabled = false;
+    resultEl.innerHTML = `<div class="label">Toca «Girar» para empezar</div>`;
+    draw();
+  }
+
+  spinBtn.addEventListener("click", spin);
+  document.getElementById("reset").addEventListener("click", reset);
+  canvas.addEventListener("click", spin);
+  window.addEventListener("resize", resize);
+  resize();
+</script>
+</body>
+</html>
