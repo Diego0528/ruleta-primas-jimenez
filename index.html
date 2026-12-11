@@ -11,6 +11,7 @@
     --bg2: #120618;
     --gold: #f5c84c;
     --text: #fff8ec;
+    --panel: rgba(255,255,255,0.06);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; min-height: 100%; }
@@ -36,21 +37,24 @@
     -webkit-background-clip: text; background-clip: text; color: transparent;
     text-shadow: 0 2px 18px rgba(245, 200, 76, 0.25);
   }
+  main {
+    width: min(100%, 1000px);
+    display: flex; flex-wrap: wrap; gap: 28px 40px;
+    justify-content: center; align-items: flex-start;
+  }
+  .play { display: flex; flex-direction: column; align-items: center; flex: 1 1 360px; max-width: 500px; }
   .wheel-wrap {
     position: relative;
-    width: min(88vw, 480px);
+    width: min(86vw, 460px);
     aspect-ratio: 1;
-    margin: 12px auto 8px;
+    margin: 22px auto 8px;
   }
   .wheel-wrap::before {
     content: ""; position: absolute; inset: -10px; border-radius: 50%;
     background: conic-gradient(from 0deg, #c98b1c, #fff3c4, #c98b1c, #fff3c4, #c98b1c);
     box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 0 40px rgba(245,200,76,0.25);
   }
-  canvas {
-    position: relative; width: 100%; height: 100%; border-radius: 50%;
-    display: block;
-  }
+  canvas { position: relative; width: 100%; height: 100%; border-radius: 50%; display: block; }
   .pointer {
     position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
     width: 0; height: 0;
@@ -70,35 +74,76 @@
     z-index: 2; transition: transform 0.12s ease;
   }
   .hub:active { transform: translate(-50%, -50%) scale(0.95); }
-  .hub:disabled { cursor: default; opacity: 0.85; }
-  .result {
-    min-height: 3.4em; margin-top: 18px; text-align: center;
-    font-size: clamp(1.2rem, 5vw, 1.6rem);
+  .hub:disabled { cursor: default; opacity: 0.7; }
+  .status { min-height: 2.6em; margin-top: 16px; text-align: center; font-size: 1rem; opacity: 0.85; }
+
+  /* Panel de asignaciones */
+  .panel {
+    flex: 1 1 300px; max-width: 420px;
+    background: var(--panel);
+    border: 1px solid rgba(245,200,76,0.35);
+    border-radius: 18px; padding: 18px 18px 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
   }
-  .result .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; opacity: 0.75; }
-  .result .value { font-weight: 800; display: inline-flex; align-items: center; gap: 10px; margin-top: 4px; }
-  .result .swatch { width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid rgba(255,255,255,0.8); }
-  .result .value.pop { animation: pop 0.45s cubic-bezier(.2,1.4,.4,1); }
-  @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .controls {
-    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px;
-    font-size: 0.95rem;
+  .panel h2 {
+    margin: 0 0 4px; font-family: Georgia, serif; font-size: 1.35rem; color: var(--gold);
   }
-  .controls label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
-  .controls input { width: 18px; height: 18px; accent-color: var(--gold); }
+  .panel .count { font-size: 0.85rem; opacity: 0.7; margin-bottom: 12px; }
+  .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .row {
+    display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.04);
+  }
+  .row.assigned { background: rgba(245,200,76,0.12); }
+  .row.fresh { animation: flash 1.2s ease; }
+  @keyframes flash { 0% { background: rgba(245,200,76,0.55); } 100% { background: rgba(245,200,76,0.12); } }
+  .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.8); }
+  .row .color-name { font-size: 0.8rem; opacity: 0.7; display: block; }
+  .row .person { font-weight: 700; font-size: 1.02rem; word-break: break-word; }
+  .row .person.empty { font-weight: 400; opacity: 0.4; font-style: italic; }
+  .undo {
+    border: 0; background: transparent; color: var(--text); opacity: 0.45; cursor: pointer;
+    font-size: 1.1rem; padding: 2px 6px; border-radius: 6px;
+  }
+  .undo:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+  .panel-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
   .btn {
     border: 1px solid rgba(245,200,76,0.6); background: rgba(255,255,255,0.06);
     color: var(--text); padding: 8px 16px; border-radius: 999px; font-size: 0.95rem; cursor: pointer;
   }
   .btn:hover { background: rgba(255,255,255,0.12); }
-  .history { margin-top: 16px; width: min(92vw, 520px); text-align: center; }
-  .history h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; opacity: 0.7; font-weight: 600; margin: 0 0 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); font-size: 0.85rem;
+  .btn.primary {
+    background: linear-gradient(180deg, #ffe08a, var(--gold)); color: #3a2200; border-color: transparent; font-weight: 800;
   }
-  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.7); }
+  .btn.primary:hover { filter: brightness(1.05); }
+
+  /* Ventana para el nombre */
+  .overlay {
+    position: fixed; inset: 0; z-index: 10;
+    background: rgba(8, 2, 12, 0.7); backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay[hidden] { display: none; }
+  .dialog {
+    width: min(100%, 380px);
+    background: linear-gradient(180deg, #3a1650, #1d0a28);
+    border: 1px solid rgba(245,200,76,0.5); border-radius: 20px;
+    padding: 24px 22px 20px; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: pop 0.4s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .dialog .label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.2em; opacity: 0.75; }
+  .dialog .big-dot { width: 72px; height: 72px; border-radius: 50%; margin: 14px auto 8px; border: 3px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
+  .dialog .color-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 16px; }
+  .dialog input {
+    width: 100%; padding: 12px 14px; border-radius: 12px; font-size: 16px;
+    border: 1px solid rgba(245,200,76,0.6); background: rgba(255,255,255,0.95); color: #222;
+    outline: none;
+  }
+  .dialog input:focus { box-shadow: 0 0 0 3px rgba(245,200,76,0.4); }
+  .dialog .hint { font-size: 0.8rem; color: #ffb4b4; min-height: 1.2em; margin-top: 6px; }
+  .dialog .actions { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
   footer { margin-top: auto; padding-top: 24px; font-size: 0.8rem; opacity: 0.5; }
 </style>
 </head>
@@ -108,55 +153,82 @@
     <h1>Convivio Primas Jiménez</h1>
   </header>
 
-  <div class="wheel-wrap">
-    <div class="pointer" aria-hidden="true"></div>
-    <canvas id="wheel" aria-label="Ruleta de colores"></canvas>
-    <button class="hub" id="spin" aria-label="Girar la ruleta">GIRAR</button>
-  </div>
+  <main>
+    <section class="play">
+      <div class="wheel-wrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" aria-label="Ruleta de colores"></canvas>
+        <button class="hub" id="spin" aria-label="Girar la ruleta">GIRAR</button>
+      </div>
+      <div class="status" aria-live="polite" id="status">Toca «Girar» para empezar</div>
+    </section>
 
-  <div class="result" aria-live="polite" id="result">
-    <div class="label">Toca «Girar» para empezar</div>
-  </div>
+    <aside class="panel">
+      <h2>¿Quién tiene qué color?</h2>
+      <div class="count" id="count"></div>
+      <ul class="rows" id="rows"></ul>
+      <div class="panel-actions">
+        <button class="btn" id="reset">Reiniciar todo</button>
+      </div>
+    </aside>
+  </main>
 
-  <div class="controls">
-    <label><input type="checkbox" id="removeMode"> Quitar el color que salga</label>
-    <button class="btn" id="reset">Reiniciar</button>
+  <div class="overlay" id="overlay" hidden>
+    <form class="dialog" id="nameForm" autocomplete="off">
+      <div class="label">¡Salió!</div>
+      <div class="big-dot" id="dlgDot"></div>
+      <div class="color-title" id="dlgColor"></div>
+      <input id="nameInput" type="text" maxlength="40" placeholder="Escribe el nombre de la persona" aria-label="Nombre de la persona">
+      <div class="hint" id="hint"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="cancel">Cancelar</button>
+        <button type="submit" class="btn primary">Asignar color</button>
+      </div>
+    </form>
   </div>
-
-  <section class="history" id="historySec" hidden>
-    <h2>Han salido</h2>
-    <div class="chips" id="history"></div>
-  </section>
 
   <footer>Convivio Primas Jiménez 🎉</footer>
 
 <script>
   const ALL_COLORS = [
-    { name: "Rojo",              fill: ["#d62828"],            text: "#fff" },
-    { name: "Rosado",            fill: ["#f78fb3"],            text: "#3a0a1e" },
-    { name: "Azul",              fill: ["#1e63d6"],            text: "#fff" },
-    { name: "Negro",             fill: ["#141414"],            text: "#fff" },
-    { name: "Amarillo",          fill: ["#ffd60a"],            text: "#3a2e00" },
-    { name: "Verde",             fill: ["#2a9d48"],            text: "#fff" },
-    { name: "Morado (lila)",     fill: ["#7b2cbf", "#c8a2e8"], text: "#fff" },
-    { name: "Café (dorado)",     fill: ["#6f4518", "#d4af37"], text: "#fff" },
-    { name: "Blanco",            fill: ["#ffffff"],            text: "#222" },
-    { name: "Gris (plateado)",   fill: ["#8a8f96", "#e3e6ea"], text: "#1d1f22" },
+    { name: "Rojo",            fill: ["#d62828"],            text: "#fff" },
+    { name: "Rosado",          fill: ["#f78fb3"],            text: "#3a0a1e" },
+    { name: "Azul",            fill: ["#1e63d6"],            text: "#fff" },
+    { name: "Negro",           fill: ["#141414"],            text: "#fff" },
+    { name: "Amarillo",        fill: ["#ffd60a"],            text: "#3a2e00" },
+    { name: "Verde",           fill: ["#2a9d48"],            text: "#fff" },
+    { name: "Morado (lila)",   fill: ["#7b2cbf", "#c8a2e8"], text: "#fff" },
+    { name: "Café (dorado)",   fill: ["#6f4518", "#d4af37"], text: "#fff" },
+    { name: "Blanco",          fill: ["#ffffff"],            text: "#222" },
+    { name: "Gris (plateado)", fill: ["#8a8f96", "#e3e6ea"], text: "#1d1f22" },
   ];
+  const STORE_KEY = "ruleta-primas-jimenez-v1";
 
   const canvas = document.getElementById("wheel");
   const ctx = canvas.getContext("2d");
   const spinBtn = document.getElementById("spin");
-  const resultEl = document.getElementById("result");
-  const removeMode = document.getElementById("removeMode");
-  const historyEl = document.getElementById("history");
-  const historySec = document.getElementById("historySec");
+  const statusEl = document.getElementById("status");
+  const rowsEl = document.getElementById("rows");
+  const countEl = document.getElementById("count");
+  const overlay = document.getElementById("overlay");
+  const form = document.getElementById("nameForm");
+  const nameInput = document.getElementById("nameInput");
+  const hint = document.getElementById("hint");
 
-  let colors = ALL_COLORS.slice();
-  let rotation = 0;           // radians
+  // assignments: { colorName: personName }
+  let assignments = load();
+  let rotation = 0;
   let spinning = false;
+  let pending = null;   // color waiting for a name
   let size = 0;
 
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(assignments)); } catch {}
+  }
+  function available() { return ALL_COLORS.filter(c => !(c.name in assignments)); }
   function swatchCss(c) {
     return c.fill.length > 1 ? `linear-gradient(135deg, ${c.fill[0]}, ${c.fill[1]})` : c.fill[0];
   }
@@ -172,16 +244,23 @@
   }
 
   function draw() {
+    const colors = available();
     const r = size / 2;
     ctx.clearRect(0, 0, size, size);
     ctx.save();
     ctx.translate(r, r);
-    ctx.rotate(rotation);
 
+    if (colors.length === 0) {
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#2a1236"; ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    ctx.rotate(rotation);
     const n = colors.length;
     const arc = (Math.PI * 2) / n;
-    // Start so that slice 0 is centered at the top (-90deg) when rotation = 0
-    const offset = -Math.PI / 2 - arc / 2;
+    const offset = -Math.PI / 2 - arc / 2;  // slice 0 centered at top when rotation = 0
 
     colors.forEach((c, i) => {
       const a0 = offset + i * arc, a1 = a0 + arc;
@@ -200,16 +279,17 @@
         ctx.fillStyle = c.fill[0];
       }
       ctx.fill();
-      ctx.strokeStyle = "rgba(201,139,28,0.9)";
-      ctx.lineWidth = Math.max(1.5, size / 220);
-      ctx.stroke();
+      if (n > 1) {
+        ctx.strokeStyle = "rgba(201,139,28,0.9)";
+        ctx.lineWidth = Math.max(1.5, size / 220);
+        ctx.stroke();
+      }
 
-      // Label
       ctx.save();
       ctx.rotate((a0 + a1) / 2);
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      const fs = Math.max(11, Math.min(size / 26, (r * arc) / 2.6));
+      const fs = Math.max(11, Math.min(size / 24, (r * Math.min(arc, 1.2)) / 2.6));
       ctx.font = `700 ${fs}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
       ctx.fillStyle = c.text;
       ctx.shadowColor = c.text === "#fff" ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.4)";
@@ -217,14 +297,66 @@
       ctx.fillText(c.name, r - size * 0.04, 0, r * 0.62);
       ctx.restore();
     });
-
     ctx.restore();
   }
 
-  function indexAtPointer() {
-    const n = colors.length;
+  function renderPanel(freshName) {
+    rowsEl.innerHTML = "";
+    ALL_COLORS.forEach(c => {
+      const li = document.createElement("li");
+      const who = assignments[c.name];
+      li.className = "row" + (who ? " assigned" : "") + (c.name === freshName ? " fresh" : "");
+
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      dot.style.background = swatchCss(c);
+
+      const info = document.createElement("div");
+      const person = document.createElement("span");
+      person.className = "person" + (who ? "" : " empty");
+      person.textContent = who || "Sin asignar";
+      const cname = document.createElement("span");
+      cname.className = "color-name";
+      cname.textContent = c.name;
+      info.append(cname, person);
+
+      li.append(dot, info);
+      if (who) {
+        const undo = document.createElement("button");
+        undo.className = "undo";
+        undo.title = "Quitar esta asignación y devolver el color a la ruleta";
+        undo.setAttribute("aria-label", `Quitar ${c.name} de ${who}`);
+        undo.textContent = "✕";
+        undo.addEventListener("click", () => {
+          if (spinning) return;
+          if (!confirm(`¿Quitarle el color ${c.name} a ${who}? El color vuelve a la ruleta.`)) return;
+          delete assignments[c.name];
+          save(); rotation = 0; refresh();
+        });
+        li.append(undo);
+      } else {
+        li.append(document.createElement("span"));
+      }
+      rowsEl.append(li);
+    });
+    const done = Object.keys(assignments).length;
+    countEl.textContent = `${done} de ${ALL_COLORS.length} colores asignados`;
+  }
+
+  function refresh(freshName) {
+    draw();
+    renderPanel(freshName);
+    const left = available().length;
+    spinBtn.disabled = left === 0 || spinning;
+    if (!spinning && !pending) {
+      statusEl.textContent = left === 0
+        ? "¡Todos los colores ya tienen dueña! 🎉"
+        : left === 1 ? "Queda 1 color: toca «Girar»" : `Quedan ${left} colores · toca «Girar»`;
+    }
+  }
+
+  function indexAtPointer(n) {
     const arc = (Math.PI * 2) / n;
-    // Pointer at top. Slice i centered at top when rotation = -i*arc.
     let t = (-rotation) % (Math.PI * 2);
     if (t < 0) t += Math.PI * 2;
     return Math.round(t / arc) % n;
@@ -233,8 +365,9 @@
   function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
 
   function spin() {
-    if (spinning || colors.length === 0) return;
-    if (colors.length === 1) { showResult(colors[0]); afterPick(0); return; }
+    const colors = available();
+    if (spinning || pending || colors.length === 0) return;
+    if (colors.length === 1) { askName(colors[0]); return; }
     spinning = true;
     spinBtn.disabled = true;
 
@@ -244,15 +377,12 @@
     const jitter = (Math.random() - 0.5) * arc * 0.8;
     const turns = 6 + Math.floor(Math.random() * 3);
     const start = rotation;
-    // Final rotation ≡ -target*arc + jitter (mod 2π), going forward (clockwise)
-    let finalBase = -target * arc + jitter;
-    let delta = finalBase - (start % (Math.PI * 2));
+    let delta = (-target * arc + jitter) - (start % (Math.PI * 2));
     delta = ((delta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     const total = delta + turns * Math.PI * 2;
     const duration = 4800 + Math.random() * 1200;
     const t0 = performance.now();
-
-    resultEl.innerHTML = `<div class="label">Girando…</div>`;
+    statusEl.textContent = "Girando…";
 
     function frame(now) {
       const p = Math.min(1, (now - t0) / duration);
@@ -261,57 +391,72 @@
       if (p < 1) requestAnimationFrame(frame);
       else {
         spinning = false;
-        spinBtn.disabled = false;
-        const idx = indexAtPointer();
-        showResult(colors[idx]);
-        afterPick(idx);
+        askName(colors[indexAtPointer(n)]);
       }
     }
     requestAnimationFrame(frame);
   }
 
-  function showResult(c) {
-    resultEl.innerHTML =
-      `<div class="label">¡Salió!</div>
-       <div class="value pop"><span class="swatch" style="background:${swatchCss(c)}"></span>${c.name}</div>`;
-    const chip = document.createElement("span");
-    chip.className = "chip";
-    chip.innerHTML = `<i style="background:${swatchCss(c)}"></i>${c.name}`;
-    historyEl.appendChild(chip);
-    historySec.hidden = false;
+  function askName(c) {
+    pending = c;
+    spinBtn.disabled = true;
+    statusEl.textContent = `Salió ${c.name}`;
+    document.getElementById("dlgDot").style.background = swatchCss(c);
+    document.getElementById("dlgColor").textContent = c.name;
+    nameInput.value = "";
+    hint.textContent = "";
+    overlay.hidden = false;
     if (navigator.vibrate) navigator.vibrate(60);
+    setTimeout(() => nameInput.focus(), 50);
   }
 
-  function afterPick(idx) {
-    if (!removeMode.checked) return;
-    setTimeout(() => {
-      colors.splice(idx, 1);
-      rotation = 0;
-      draw();
-      if (colors.length === 0) {
-        spinBtn.disabled = true;
-        resultEl.insertAdjacentHTML("beforeend",
-          `<div class="label" style="margin-top:8px">Ya salieron todos los colores · toca «Reiniciar»</div>`);
-      }
-    }, 1400);
+  function closeDialog() {
+    overlay.hidden = true;
+    pending = null;
   }
 
-  function reset() {
-    if (spinning) return;
-    colors = ALL_COLORS.slice();
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = nameInput.value.trim().replace(/\s+/g, " ");
+    if (!name) { hint.textContent = "Escribe un nombre para asignar el color."; nameInput.focus(); return; }
+    const existing = Object.entries(assignments).find(([, p]) => p.toLowerCase() === name.toLowerCase());
+    if (existing && !hint.dataset.confirmed) {
+      hint.textContent = `${existing[1]} ya tiene ${existing[0]}. Toca «Asignar color» otra vez para confirmar.`;
+      hint.dataset.confirmed = "1";
+      return;
+    }
+    delete hint.dataset.confirmed;
+    const c = pending;
+    assignments[c.name] = name;
+    save();
+    closeDialog();
     rotation = 0;
-    historyEl.innerHTML = "";
-    historySec.hidden = true;
-    spinBtn.disabled = false;
-    resultEl.innerHTML = `<div class="label">Toca «Girar» para empezar</div>`;
-    draw();
-  }
+    refresh(c.name);
+  });
+  nameInput.addEventListener("input", () => { delete hint.dataset.confirmed; hint.textContent = ""; });
+
+  document.getElementById("cancel").addEventListener("click", () => {
+    closeDialog();
+    refresh();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !overlay.hidden) { closeDialog(); refresh(); }
+  });
+
+  document.getElementById("reset").addEventListener("click", () => {
+    if (spinning || pending) return;
+    if (Object.keys(assignments).length && !confirm("¿Borrar todas las asignaciones y empezar de nuevo?")) return;
+    assignments = {};
+    save();
+    rotation = 0;
+    refresh();
+  });
 
   spinBtn.addEventListener("click", spin);
-  document.getElementById("reset").addEventListener("click", reset);
   canvas.addEventListener("click", spin);
   window.addEventListener("resize", resize);
   resize();
+  refresh();
 </script>
 </body>
 </html>
